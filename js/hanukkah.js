@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getDatabase, ref, onValue, update, set, get, onDisconnect, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import { LANGS, PARTS, ITEMS, UI, LEVELS, LEVEL_SRC, LOC_EZN, IMPURE_EZN, P_EZN } from './content.js?v=4';
+import { LANGS, PARTS, ITEMS, UI, LEVELS, LEVEL_SRC, LOC_EZN, IMPURE_EZN, P_EZN } from './content.js?v=5';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyDzoEQ11XU-2_ehOj9KyxixfyvIK8bNSgM',
@@ -50,6 +50,7 @@ const CSS = `
 #hk .langs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px}
 #hk .langs button{font:800 16px 'Segoe UI',Arial,sans-serif;min-height:44px;border-radius:12px;border:1.5px solid rgba(201,168,76,.5);background:rgba(255,255,255,.06);color:#f3dc9a;cursor:pointer}
 #hk .langs button.on{background:linear-gradient(180deg,#ffe27a,#ffb340);color:#3a2500}
+#hk #hkModes{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:4px}
 #hk .form label{display:block;color:#ffe9a8;font-weight:800;font-size:17px;margin-top:6px}
 #hk .form input{width:100%;font:20px 'Segoe UI',Arial,sans-serif;min-height:50px;border-radius:12px;border:1.5px solid rgba(201,168,76,.55);background:rgba(255,255,255,.08);color:#fff;padding:8px 12px;margin-top:4px}
 #hk .form p{color:#cfe0ff;font-size:14px;margin:6px 0 0;line-height:1.5}
@@ -111,7 +112,7 @@ export default async function build(ctx) {
   const params = new URLSearchParams(location.search);
   let L = localStorage.getItem('hk-lang') || params.get('lang') || 'he'; if (!UI[L]) L = 'he';
   const T = () => UI[L], IT = k => ITEMS[k][L];
-  let MODE = 'full';                                      // 'full' | 'ezn' (Women's Court only), comes from the game meta
+  let MODE = (() => { try { return localStorage.getItem('hk-mode') === 'ezn' ? 'ezn' : 'full'; } catch (e) { return 'full'; } })();                                      // 'full' | 'ezn' (Women's Court only), comes from the game meta
   const pOf = k => (MODE === 'ezn' && P_EZN[k]) ? P_EZN[k][L] : IT(k).p;
   const whereOf = k => MODE === 'ezn' ? LOC_EZN[k].w[L] : IT(k).w;
   const START = () => MODE === 'ezn' ? { x: 220, y: 6, z: 0 } : { x: 268, y: 0, z: 0 };
@@ -124,7 +125,7 @@ export default async function build(ctx) {
     <div class="form"><div class="langs" id="hkLangs"></div>
       <label for="hkName" id="lName"></label><input id="hkName" maxlength="24" autocomplete="given-name">
       <label for="hkCode" id="lCode"></label><input id="hkCode" inputmode="numeric" maxlength="10">
-      <p id="sNote"></p><button class="big" id="hkGo"></button><button class="ghost" id="hkHostBtn"></button><button class="ghost" id="hkHostEzn"></button></div></div>
+      <p id="sNote"></p><button class="big" id="hkGo"></button><label id="lMode"></label><div class="langs" id="hkModes"></div><button class="ghost" id="hkSolo"></button><button class="ghost" id="hkHostBtn"></button></div></div>
   <div class="hud" id="hkHud"></div>
   <div class="side" id="hkSide"><button class="btn" id="hkMap"></button><button class="btn" id="hkHint"></button><button class="btn" id="hkBoard"></button><button class="btn" id="hkHow"></button><button class="btn" id="hkStuck"></button></div>
   <div class="card" id="hkCard"></div>
@@ -144,7 +145,9 @@ export default async function build(ctx) {
     const t = T(); hk.dir = LANGS[L].dir; hk.lang = L;
     $('sTitle').textContent = '🕎 ' + t.title; $('sSub').textContent = t.sub; $('sCr').textContent = t.credit;
     $('lName').textContent = t.name; $('hkName').placeholder = t.namePh; $('lCode').textContent = t.code; $('hkCode').placeholder = t.codePh;
-    $('sNote').textContent = t.formNote; $('hkGo').textContent = t.go; $('hkHostBtn').textContent = t.host; $('hkHostEzn').textContent = t.hostEzn;
+    $('sNote').textContent = t.formNote; $('hkGo').textContent = t.go; $('hkHostBtn').textContent = t.host; $('hkSolo').textContent = t.solo; $('lMode').textContent = t.modeLbl;
+    $('hkModes').innerHTML = [['full', t.modeFull], ['ezn', t.modeEzn]].map(([k, v]) => `<button data-m="${k}" class="${k === MODE ? 'on' : ''}">${v}</button>`).join('');
+    $('hkModes').querySelectorAll('button').forEach(b => b.onclick = () => { MODE = b.dataset.m; try { localStorage.setItem('hk-mode', MODE); } catch (e) {} applyLang(); });
     $('hkLangs').innerHTML = Object.entries(LANGS).map(([k, v]) => `<button data-l="${k}" class="${k === L ? 'on' : ''}">${v.name}</button>`).join('');
     $('hkLangs').querySelectorAll('button').forEach(b => b.onclick = () => { L = b.dataset.l; try { localStorage.setItem('hk-lang', L); } catch (e) {} applyLang(); });
     $('hkMap').textContent = mapMode ? t.walk : t.map; $('hkHint').textContent = t.hint; $('hkBoard').textContent = t.board; $('hkHow').textContent = t.how; $('hkStuck').textContent = t.stuck;
@@ -293,7 +296,7 @@ export default async function build(ctx) {
 
   /* ================= Firebase ================= */
   let db = null; try { db = getDatabase(initializeApp(firebaseConfig)); } catch (e) { console.error(e); }
-  let code = '', pid = '', meRef = null, players = {}, unsub = null, isHost = false, playing = false;
+  let code = '', pid = '', meRef = null, players = {}, unsub = null, isHost = false, playing = false, solo = false;
   const fresh = () => ({ n: '', c: {}, r: {}, a: {}, h: 0 });
   let st = fresh();
   const gPath = () => `games/${code}`;
@@ -428,10 +431,10 @@ export default async function build(ctx) {
   function board(final) {
     const t = T();
     show('board', `<span class="tag">${final ? t.allFound : t.boardTag}</span><h2>${final ? t.finalH(N) : t.leadH}</h2>
-     ${final ? `<p>${t.finalP}</p>` : ''}${boardHTML(final)}${everyone().length < 2 ? `<p class="soft">${t.alone}</p>` : ''}
+     ${final ? `<p>${t.finalP}</p>` : ''}${boardHTML(final)}${everyone().length < 2 && !solo ? `<p class="soft">${t.alone}</p>` : ''}
      <div class="row2"><button class="ghost" id="hkX">${final ? t.close : t.back}</button><button class="ghost" id="hkNew">${t.newRound}</button></div>`);
     $('hkX').onclick = hide;
-    $('hkNew').onclick = () => { try { sessionStorage.removeItem('hk-pid-' + code); } catch (e) {} location.href = location.pathname; };
+    $('hkNew').onclick = () => { try { if (solo) localStorage.removeItem('hk-solo-' + MODE); else sessionStorage.removeItem('hk-pid-' + code); } catch (e) {} location.href = location.pathname; };
   }
   function how() {
     const t = T();
@@ -469,7 +472,7 @@ export default async function build(ctx) {
       <button class="ghost" id="hkReset">${t.hostNew}</button>`;
     $('hkReset').onclick = () => { if (confirmReset()) startHost(true, MODE); };
     drawQR(url);
-    $('hkCopy').onclick = async () => { try { await navigator.clipboard.writeText(t.shareMsg(code, url)); toast(t.copied); } catch (e) { prompt('', url); } };
+    $('hkCopy').onclick = async () => { try { await navigator.clipboard.writeText(url); toast(t.copied); } catch (e) { prompt('', url); } };
     $('hkShare').onclick = async () => { if (navigator.share) { try { await navigator.share({ title: t.title, text: t.shareMsg(code, ''), url }); } catch (e) {} } else $('hkWa').click(); };
   }
   let qrLib = null, qrSvg = '', qrUrl = '';
@@ -573,30 +576,39 @@ export default async function build(ctx) {
   $('hkStuck').onclick = () => { if (playing && !modal && !mapMode) { unstuck(); toast(T().unstuck); } };
 
   try { const last = JSON.parse(localStorage.getItem('hk-last') || '{}') || {}; $('hkName').value = last.n || ''; $('hkCode').value = params.get('code') || last.code || ''; } catch (e) {}
-  $('hkHostBtn').onclick = () => startHost(false, 'full');
-  $('hkHostEzn').onclick = () => startHost(false, 'ezn');
+  $('hkHostBtn').onclick = () => startHost(false, MODE);
   $('hkGo').onclick = async () => {
     const t = T(), n = $('hkName').value.trim().slice(0, 24); if (!n) { $('hkName').focus(); return toast(t.needName); }
     code = $('hkCode').value.replace(/\D/g, '').slice(0, 10); if (!code) { $('hkCode').focus(); return toast(t.needCode); }
     const meta = db ? await getMeta(code) : {};
     if (!meta) { $('hkCode').focus(); return toast(t.noGame); }
     MODE = meta.mode === 'ezn' ? 'ezn' : 'full';
+    startPlaying(n);
+  };
+  $('hkSolo').onclick = () => {                       // single player: no code, no database, no other players
+    const t = T(); solo = true; code = ''; pid = 'me';
+    const n = $('hkName').value.trim().slice(0, 24) || t.you;
+    try { const saved = JSON.parse(localStorage.getItem('hk-solo-' + MODE) || 'null'); if (saved) st = Object.assign(fresh(), saved); } catch (e) {}
+    startPlaying(n);
+  };
+  function startPlaying(n) {
+    const t = T();
     placeJugs(); if (MODE === 'ezn') eznBounds();
     { const s0 = START(); P.x = s0.x; P.y = s0.y; P.z = s0.z; SAFE.x = s0.x; SAFE.y = s0.y; SAFE.z = s0.z; }
     // one player per tab: the id lives in sessionStorage (survives a reload, not shared between tabs)
-    try { pid = sessionStorage.getItem('hk-pid-' + code) || ''; if (pid) { const saved = JSON.parse(localStorage.getItem('hk-' + code + '-' + pid) || 'null'); if (saved) st = Object.assign(fresh(), saved); } } catch (e) {}
+    if (!solo) try { pid = sessionStorage.getItem('hk-pid-' + code) || ''; if (pid) { const saved = JSON.parse(localStorage.getItem('hk-' + code + '-' + pid) || 'null'); if (saved) st = Object.assign(fresh(), saved); } } catch (e) {}
     if (!pid) pid = 'p' + Math.random().toString(36).slice(2, 10);
-    try { sessionStorage.setItem('hk-pid-' + code, pid); } catch (e) {}
+    if (!solo) try { sessionStorage.setItem('hk-pid-' + code, pid); } catch (e) {}
     st.n = n;
-    const persist = () => { try { localStorage.setItem('hk-' + code + '-' + pid, JSON.stringify(st)); localStorage.setItem('hk-last', JSON.stringify({ n, code })); } catch (e) {} };
+    const persist = () => { try { localStorage.setItem(solo ? 'hk-solo-' + MODE : 'hk-' + code + '-' + pid, JSON.stringify(st)); if (n !== t.you) localStorage.setItem('hk-last', JSON.stringify({ n, code: solo ? (JSON.parse(localStorage.getItem('hk-last') || '{}').code || '') : code })); } catch (e) {} };
     persist(); setInterval(persist, 3000);
-    if (db) { meRef = ref(db, `games/${code}/players/${pid}`); W({ n, lang: L, on: true, x: P.x, y: P.y, z: P.z, yaw: P.yaw, t: serverTimestamp() }); onDisconnect(ref(db, `games/${code}/players/${pid}/on`)).set(false); }
+    if (db && !solo) { meRef = ref(db, `games/${code}/players/${pid}`); W({ n, lang: L, on: true, x: P.x, y: P.y, z: P.z, yaw: P.yaw, t: serverTimestamp() }); onDisconnect(ref(db, `games/${code}/players/${pid}/on`)).set(false); }
     $('hkStart').style.display = 'none';
     for (const id of ['hkHud', 'hkJoy', 'hkHelp', 'hkCard']) $(id).style.display = 'block'; $('hkSide').style.display = 'flex';
     controls.autoRotate = false; controls.enabled = false; camera.near = .2; camera.fov = innerWidth < innerHeight ? 72 : 62; camera.updateProjectionMatrix();
-    setLabelScale(.2); P.y = floorAt(P.x, P.y + 2, P.z); playing = true; tone(523, .4); listen(); tick();
+    setLabelScale(.2); P.y = floorAt(P.x, P.y + 2, P.z); playing = true; tone(523, .4); if (!solo) listen(); tick();
     toast(t.welcome);
-  };
+  }
 
   /* ================= per-frame ================= */
   let last = performance.now(), lastPub = 0, pubKey = '';
