@@ -108,12 +108,13 @@ const ctx = {
 };
 
 /* ---------- load modules ---------- */
+const GAME_VERSION = '3';   // raise on every update so browsers fetch the new files
 const MODULES = ['mount.js', 'courts.js', 'altar.js', 'heichal.js', 'ui.js', 'hanukkah.js'];
 const fill = document.getElementById('fill');
 let done = 0;
 for (const name of MODULES) {
   try {
-    const mod = await import('./js/' + name);
+    const mod = await import('./js/' + name + '?v=' + GAME_VERSION);
     await mod.default(ctx);
   } catch (e) {
     window.__moduleErrors.push(name + ': ' + (e.stack || e.message || e));

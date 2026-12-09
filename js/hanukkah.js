@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getDatabase, ref, onValue, update, set, get, onDisconnect, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import { LANGS, PARTS, ITEMS, UI, LEVELS, LEVEL_SRC } from './content.js';
+import { LANGS, PARTS, ITEMS, UI, LEVELS, LEVEL_SRC } from './content.js?v=3';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyDzoEQ11XU-2_ehOj9KyxixfyvIK8bNSgM',
