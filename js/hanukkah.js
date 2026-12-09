@@ -2,7 +2,7 @@
 // נטען אחרון, אחרי שכל המודל נבנה. לא משנה את המבנים — רק מוסיף.
 import * as THREE from 'three';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getDatabase, ref, onValue, update, remove, onDisconnect, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+import { getDatabase, ref, onValue, update, set, get, onDisconnect, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 import { LANGS, PARTS, ITEMS, UI, LEVELS, LEVEL_SRC } from './content.js';
 
 const firebaseConfig = {
@@ -98,6 +98,9 @@ const CSS = `
 #hk .feed{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,215,100,.35);border-radius:14px;padding:10px 12px}
 #hk .who{display:flex;justify-content:space-between;gap:8px;font-size:16px;border-bottom:1px solid rgba(255,215,100,.15);padding:3px 0}
 #hk .ok{color:#7be0a0}#hk .bad{color:#ff9d8f}
+#hk .share{display:flex;gap:12px;align-items:center;margin-top:10px}
+#hk .qr{flex:none;width:150px;height:150px;background:#fff;border-radius:12px;padding:6px}#hk .qr svg{width:100%;height:100%;display:block}
+#hk .sbtns{flex:1;display:grid;gap:6px}#hk .sbtns .ghost{margin:0;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
 @media (max-width:620px){#hk .card{display:none!important}#hk .help{display:none!important}#hk .hud{font-size:13px;top:8px}#hk .banner{top:52px;width:92vw}
   #hk .hostPanel{width:100vw;top:auto;height:52vh;border-inline-start:0;border-top:2px solid rgba(201,168,76,.6)}}
 `;
@@ -345,6 +348,11 @@ export default async function build(ctx) {
     const reading = []; for (let k = 0; k < N; k++) { const o = owner(k, Lst); if (o && !o.me && !rel(o, k)) reading.push(t.reading(o.n, IT(k).t)); }
     const bn = $('hkBanner'); bn.textContent = reading[0] || ''; bn.style.display = reading.length && playing ? 'block' : 'none';
     if (!playing) return;
+    // someone else found a jug and is reading: the game pauses for everyone until the question is released
+    let pend = null; for (let k = 0; k < N; k++) { const o = owner(k, Lst); if (o && !o.me && !rel(o, k) && !st.a[k]) { pend = { k, o }; break; } }
+    if (modal === 'pause' && (!pend || pend.k !== pauseK)) { modal = null; ov.classList.remove('on'); }
+    if (pend && (!modal || modal === 'hint' || modal === 'how' || modal === 'board')) return pauseFor(pend.k, pend.o);
+    if (modal === 'pause') return;
     if (lv > myLv && !modal) { myLv = lv; return levelUp(lv); } if (lv > myLv) return; myLv = Math.max(myLv, lv);
     if (modal) return;
     for (let k = 0; k < N; k++) { const o = owner(k, Lst); if (o && rel(o, k) && !st.a[k]) return question(k, o); }
@@ -354,6 +362,13 @@ export default async function build(ctx) {
   const say = html => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(html.replace(/<[^>]+>/g, '')); u.lang = LANGS[L].tts; u.rate = .92; speechSynthesis.speak(u); } catch (e) {} };
   const passageHTML = (k, withSrc = true) => { const j = IT(k), t = T(); return `<div class="read"><p><b>${t.what}</b> ${j.p}</p><div class="rebbe"><i>${t.lesson}</i>${j.r}</div>${withSrc ? `<span class="src">${t.sources} ${esc(ITEMS[k].src)}</span>` : ''}</div>`; };
 
+  let pauseK = -1;
+  function pauseFor(k, o) {
+    const t = T(); pauseK = k; keysClear();
+    show('pause', `<span class="tag">⏸ ${t.paused}</span><h2>${esc(t.pauseH(o.n))}</h2><p class="soft">${t.pauseNote}</p>
+      <span class="tag">${k + 1}. ${esc(IT(k).t)}</span> <span class="soft">${PARTS[L][ITEMS[k].part]}</span>${passageHTML(k)}
+      <p class="say">⏳ ${esc(t.pauseWait(o.n))}</p>`);
+  }
   function levelUp(lv) {
     const t = T(), Lv = LEVELS[lv]; ding();
     show('lvl', `<span class="tag">👳 ${t.level} ${lv + 1}/8</span><h2>${esc(t.levelUp(lv + 1, Lv.name[L]))}</h2>
@@ -435,14 +450,42 @@ export default async function build(ctx) {
       }
     }
     $('hkHost').innerHTML = `<h2>🕎 ${t.title}</h2><div class="join">${esc(t.hostJoin(code))}<small>${esc(url)}</small></div>
+      <div class="share"><div class="qr" id="hkQR"></div><div class="sbtns">
+        <button class="ghost" id="hkShare">${t.share}</button>
+        <a class="ghost" id="hkWa" href="https://wa.me/?text=${encodeURIComponent(t.shareMsg(code, url))}" target="_blank" rel="noopener">${t.whatsapp}</a>
+        <button class="ghost" id="hkCopy">${t.copy}</button></div></div>
       <p class="soft">👳 ${online.length} ${t.players} · 🏺 ${foundCount(Lst)}/${N} ${t.jugs}</p>
       <h3>${t.hostFeed}</h3><div class="feed">${feed}</div><h3>${t.boardTag}</h3>${boardHTML(foundCount(Lst) === N)}
-      <button class="ghost" id="hkReset">${t.hostReset}</button>`;
-    $('hkReset').onclick = () => { if (confirmReset()) remove(ref(db, gPath())).catch(() => {}); };
+      <button class="ghost" id="hkReset">${t.hostNew}</button>`;
+    $('hkReset').onclick = () => { if (confirmReset()) startHost(true); };
+    drawQR(url);
+    $('hkCopy').onclick = async () => { try { await navigator.clipboard.writeText(t.shareMsg(code, url)); toast(t.copied); } catch (e) { prompt('', url); } };
+    $('hkShare').onclick = async () => { if (navigator.share) { try { await navigator.share({ title: t.title, text: t.shareMsg(code, ''), url }); } catch (e) {} } else $('hkWa').click(); };
+  }
+  let qrLib = null, qrSvg = '', qrUrl = '';
+  function drawQR(url) {
+    const el = $('hkQR'); if (!el) return;
+    if (qrUrl === url && qrSvg) { el.innerHTML = qrSvg; return; }
+    const make = () => { try { const q = window.qrcode(0, 'M'); q.addData(url); q.make(); qrSvg = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); qrUrl = url; const e2 = $('hkQR'); if (e2) e2.innerHTML = qrSvg; } catch (e) {} };
+    if (window.qrcode) return make();
+    if (!qrLib) { qrLib = document.createElement('script'); qrLib.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; document.head.appendChild(qrLib); }
+    qrLib.addEventListener('load', make, { once: true });
   }
   let resetArm = 0; const confirmReset = () => { if (performance.now() - resetArm < 4000) return true; resetArm = performance.now(); toast(T().hostResetQ); return false; };
-  function startHost() {
-    code = $('hkCode').value.replace(/\D/g, '').slice(0, 10); if (!code) { $('hkCode').focus(); return toast(T().needCode); }
+  const gameExists = async c => { try { return (await get(ref(db, `games/${c}/meta`))).exists(); } catch (e) { console.error(e); return false; } };
+  async function newGameCode() {
+    for (let i = 0; i < 8; i++) {
+      const c = String(100000 + Math.floor(Math.random() * 900000));
+      if (!(await gameExists(c))) { await set(ref(db, `games/${c}/meta`), { created: serverTimestamp() }); return c; }
+    }
+    throw new Error('no free code');
+  }
+  async function startHost(fresh) {
+    let c = ''; try { c = fresh ? '' : (sessionStorage.getItem('hk-host-code') || ''); } catch (e) {}
+    if (c && !(await gameExists(c))) c = '';
+    try { if (!c) c = await newGameCode(); } catch (e) { return toast('Firebase: ' + (e.message || e)); }
+    code = c; try { sessionStorage.setItem('hk-host-code', code); } catch (e) {}
+    if (isHost) { players = {}; for (const id of Object.keys(avatars)) dropAvatar(id); listen(); renderHost(); return; }
     isHost = true; $('hkStart').style.display = 'none'; $('hkHost').style.display = 'block';
     controls.autoRotate = false; controls.enabled = true; camera.near = .5; camera.updateProjectionMatrix();
     ctx.flyTo([190, 330, 190], [95, 0, 10], 1800); setLabelScale(1.6); listen(); renderHost();
@@ -456,6 +499,7 @@ export default async function build(ctx) {
   const lbls = lblGroup ? lblGroup.children.map(sp => ({ sp, s: sp.scale.clone() })) : [];
   const setLabelScale = f => { for (const l of lbls) l.sp.scale.copy(l.s).multiplyScalar(f); };
   const joy = { x: 0, y: 0 }, keys = {};
+  function keysClear() { for (const k in keys) keys[k] = 0; P.dest = null; }
   addEventListener('keydown', e => { if (!playing || modal) return; keys[e.code] = 1; if (e.code === 'KeyE' && nearJug) onJug(nearJug.k, nearJug.sealed); });
   addEventListener('keyup', e => { keys[e.code] = 0; });
   {
@@ -516,10 +560,11 @@ export default async function build(ctx) {
   $('hkStuck').onclick = () => { if (playing && !modal && !mapMode) { unstuck(); toast(T().unstuck); } };
 
   try { const last = JSON.parse(localStorage.getItem('hk-last') || '{}') || {}; $('hkName').value = last.n || ''; $('hkCode').value = params.get('code') || last.code || ''; } catch (e) {}
-  $('hkHostBtn').onclick = startHost;
-  $('hkGo').onclick = () => {
+  $('hkHostBtn').onclick = () => startHost(false);
+  $('hkGo').onclick = async () => {
     const t = T(), n = $('hkName').value.trim().slice(0, 24); if (!n) { $('hkName').focus(); return toast(t.needName); }
     code = $('hkCode').value.replace(/\D/g, '').slice(0, 10); if (!code) { $('hkCode').focus(); return toast(t.needCode); }
+    if (db && !(await gameExists(code))) { $('hkCode').focus(); return toast(t.noGame); }
     // one player per tab: the id lives in sessionStorage (survives a reload, not shared between tabs)
     try { pid = sessionStorage.getItem('hk-pid-' + code) || ''; if (pid) { const saved = JSON.parse(localStorage.getItem('hk-' + code + '-' + pid) || 'null'); if (saved) st = Object.assign(fresh(), saved); } } catch (e) {}
     if (!pid) pid = 'p' + Math.random().toString(36).slice(2, 10);

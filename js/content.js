@@ -296,9 +296,9 @@ export const UI = {
   he: {
     title: 'מסע אחרי האור', sub: 'חנוכה בבית המקדש: מחפשים את פך השמן הטהור',
     credit: 'מודל בית המקדש השני על פי מסכת מידות: shalomke, על בסיס המודל של יהונתן הזה',
-    lang: 'שפה', name: 'מה שמך?', namePh: 'השם שלך', code: 'קוד קבוצה', codePh: 'למשל 1234',
-    formNote: 'כל השחקנים מקלידים את אותו קוד. מי שמוצא כד מקריא קטע לכולם, וכולם עונים על שאלה. לסבב חדש בוחרים קוד חדש.',
-    go: '🕊️ נכנסים למקדש', host: '🖥️ מסך מנהל המשחק', needName: 'כתוב את שמך', needCode: 'כתוב קוד קבוצה',
+    lang: 'שפה', name: 'מה שמך?', namePh: 'השם שלך', code: 'קוד קבוצה', codePh: 'הקוד שמופיע במסך המנהל',
+    formNote: 'את הקוד מקבלים ממסך המנהל. מי שמוצא כד מקריא קטע לכולם, וכולם עונים על שאלה. מנהל המשחק: לחץ על הכפתור למטה, והקוד ייווצר אוטומטית.',
+    go: '🕊️ נכנסים למקדש', noGame: 'לא נמצא משחק עם הקוד הזה. בדוק את הקוד במסך המנהל.', host: '🖥️ מסך מנהל המשחק', needName: 'כתוב את שמך', needCode: 'כתוב קוד קבוצה',
     pts: 'נקודות', jugs: 'כדים', players: 'שחקנים', level: 'דרגה',
     stuck: '🆘 נתקעתי', unstuck: 'חזרת למקום בטוח',
     map: '🗺️ מבט על', walk: '🚶 חזרה להליכה', hint: '💡 רמז (−2)', board: '🏆 טבלה', how: '❓ איך משחקים',
@@ -307,6 +307,7 @@ export const UI = {
     help: 'חיצים או WASD: הליכה · גרירה: הסתכלות · הקשה על הרצפה: הליכה לשם · E: הרמת כד',
     impure: 'כד טמא: אין עליו חותם', taken: n => `את הכד הזה כבר מצא ${n}`, walking: 'הולך אל הכד...',
     reading: (n, t) => `🏺 ${n} מצא כד: "${t}". הקשב להקראה!`,
+    paused: 'המשחק נעצר', pauseH: n => `${n} מצא כד שמן טהור!`, pauseNote: 'עצרו את החיפוש והקשיבו להקראה. אפשר לקרוא כאן יחד איתו.', pauseWait: n => `ממתינים ש${n} יסיים להקריא. מיד תופיע השאלה לכולם.`,
     found: 'מצאת כד שמן טהור! 10+ נקודות', readAloud: 'הקרא את הקטע בקול לכל הקבוצה:',
     what: '📖 מה קרה:', lesson: '💡 ההוראה מתורת הרבי', sources: 'מקורות:',
     say: '🔊 הקראה בקול של הטלפון', release: 'הקראתי. שחרר את השאלה לכולם',
@@ -321,20 +322,20 @@ export const UI = {
     hintH: 'עמוד אור זהוב נדלק', hintP: w => `הכד נמצא <b>${w}</b>.`, hintNote: 'חפש את עמוד האור הזהוב מעל המקדש, או לחץ "מבט על" כדי לראות אותו מלמעלה.', hintGo: 'יוצא לחפש', allDone: 'כל הכדים כבר נמצאו',
     howH: 'הכללים', howBody: `<p>🚶 <b>הליכה:</b> בטלפון הולכים עם הג'ויסטיק שבפינה: למעלה זה קדימה, ימינה ושמאלה פונים. גוררים אצבע על המסך כדי להסתכל מסביב, ומקישים על הרצפה כדי ללכת לשם. במחשב: חיצים או WASD.</p>
       <p>🏺 <b>כד עם חותם ומכסה זהב</b> הוא טהור. כד סדוק ואפור הוא טמא. כשמתקרבים לכד מופיע כפתור "הרם את הכד".</p>
-      <p>📖 מצאת כד טהור? הקרא את הקטע בקול לקבוצה, ואז שחרר את השאלה לכולם.</p>
+      <p>📖 מצאת כד טהור? המשחק נעצר לכולם. הקרא את הקטע בקול, ואז שחרר את השאלה. כולם עונים, וממשיכים לחפש.</p>
       <p>👳 כל שחקן הוא כהן, ומתקדם בשמונה דרגות לפי הנקודות. את שאר השחקנים רואים במקדש, ומעל כל אחד שמו.</p>`,
     tblWhat: 'על מה', tblPts: 'נקודות', rows: [['מציאת כד טהור', 10], ['תשובה נכונה', 10], ['הראשון שענה נכון', 5], ['שימוש ברמז', -2]],
     welcome: 'חפש כדים עם חותם זהב. התחל בעזרת הנשים, ממערב!', khk: 'כאן הפרוכת. לקודש הקדשים נכנס רק הכהן הגדול, ביום הכיפורים.',
     levelUp: (n, name) => `עלית לדרגה ${n}: ${name}`,
     hostH: 'מסך מנהל המשחק', hostCode: 'קוד הקבוצה להצגה', hostGo: 'פתח מסך מנהל', hostWait: 'ממתין לשחקנים...', hostFeed: 'מה קורה עכשיו',
-    hostReading: n => `${n} מקריא:`, hostQ: 'השאלה', hostAns: 'מי ענה', hostReset: 'איפוס הסבב', hostResetQ: 'למחוק את כל נתוני הסבב הזה?', hostJoin: c => `הצטרפו עם הקוד ${c}`,
+    hostReading: n => `${n} מקריא:`, hostQ: 'השאלה', hostAns: 'מי ענה', hostNew: '🔄 משחק חדש (קוד חדש)', share: '📲 שיתוף', whatsapp: '💬 שליחה בוואטסאפ', copy: '📋 העתקת הקישור', copied: 'הקישור הועתק', shareMsg: (c, u) => `🕎 בואו לשחק ב"מסע אחרי האור" בבית המקדש! קוד המשחק: ${c}` + (u ? `\n${u}` : ''), hostResetQ: 'לחץ שוב כדי לפתוח משחק חדש עם קוד חדש', hostJoin: c => `הצטרפו עם הקוד ${c}`,
   },
   en: {
     title: 'Journey after the Light', sub: 'Chanukah in the Holy Temple: searching for the pure cruse of oil',
     credit: 'Second Temple model according to tractate Middot: shalomke, based on the model by Yehonatan Haze',
-    lang: 'Language', name: 'Your name', namePh: 'Your name', code: 'Group code', codePh: 'e.g. 1234',
-    formNote: 'All players type the same code. Whoever finds a jar reads a passage aloud to everyone, and everyone answers a question. Choose a new code for a new round.',
-    go: '🕊️ Enter the Temple', host: '🖥️ Game host screen', needName: 'Please type your name', needCode: 'Please type a group code',
+    lang: 'Language', name: 'Your name', namePh: 'Your name', code: 'Group code', codePh: 'the code on the host screen',
+    formNote: 'Get the code from the host screen. Whoever finds a jar reads a passage aloud, and everyone answers a question. Game host: tap the button below and a code is created automatically.',
+    go: '🕊️ Enter the Temple', noGame: 'No game was found with this code. Check the code on the host screen.', host: '🖥️ Game host screen', needName: 'Please type your name', needCode: 'Please type a group code',
     pts: 'points', jugs: 'jars', players: 'players', level: 'Level',
     stuck: '🆘 I\'m stuck', unstuck: 'Back to a safe spot',
     map: '🗺️ Bird\'s-eye view', walk: '🚶 Back to walking', hint: '💡 Hint (−2)', board: '🏆 Scores', how: '❓ How to play',
@@ -343,6 +344,7 @@ export const UI = {
     help: 'Arrows or WASD: walk · Drag: look around · Tap the floor: walk there · E: pick up',
     impure: 'Impure jar: it has no seal', taken: n => `${n} already found this jar`, walking: 'Walking to the jar...',
     reading: (n, t) => `🏺 ${n} found a jar: "${t}". Listen to the reading!`,
+    paused: 'Game paused', pauseH: n => `${n} found a pure oil jar!`, pauseNote: 'Stop searching and listen to the reading. You can read along here.', pauseWait: n => `Waiting for ${n} to finish reading. The question will appear for everyone in a moment.`,
     found: 'You found a pure oil jar! +10 points', readAloud: 'Read this passage aloud to the whole group:',
     what: '📖 What happened:', lesson: '💡 The lesson from the Rebbe', sources: 'Sources:',
     say: '🔊 Read aloud with the phone', release: 'I\'ve read it. Release the question to everyone',
@@ -357,20 +359,20 @@ export const UI = {
     hintH: 'A golden pillar of light is lit', hintP: w => `The jar is <b>${w}</b>.`, hintNote: 'Look for the golden pillar of light above the Temple, or tap "Bird\'s-eye view" to see it from above.', hintGo: 'Go search', allDone: 'All jars have been found',
     howH: 'The rules', howBody: `<p>🚶 <b>Walking:</b> on a phone, use the joystick in the corner: up is forward, left and right turn. Drag a finger on the screen to look around, and tap the floor to walk there. On a computer: arrows or WASD.</p>
       <p>🏺 <b>A jar with a gold seal and gold lid</b> is pure. A cracked grey jar is impure. When you come close to a jar a "Pick up the jar" button appears.</p>
-      <p>📖 Found a pure jar? Read the passage aloud to the group, then release the question to everyone.</p>
+      <p>📖 Found a pure jar? The game pauses for everyone. Read the passage aloud, then release the question. Everyone answers, and the search continues.</p>
       <p>👳 Every player is a Kohen and rises through eight ranks by points. You can see the other players in the Temple, each with his name above him.</p>`,
     tblWhat: 'For', tblPts: 'Points', rows: [['Finding a pure jar', 10], ['Correct answer', 10], ['First correct answer', 5], ['Using a hint', -2]],
     welcome: 'Look for jars with a gold seal. Start in the Women\'s Court, to the west!', khk: 'This is the Parochet. Only the High Priest enters the Holy of Holies, on Yom Kippur.',
     levelUp: (n, name) => `You rose to level ${n}: ${name}`,
     hostH: 'Game host screen', hostCode: 'Group code to display', hostGo: 'Open host screen', hostWait: 'Waiting for players...', hostFeed: 'What\'s happening now',
-    hostReading: n => `${n} is reading:`, hostQ: 'The question', hostAns: 'Who answered', hostReset: 'Reset round', hostResetQ: 'Delete all data of this round?', hostJoin: c => `Join with code ${c}`,
+    hostReading: n => `${n} is reading:`, hostQ: 'The question', hostAns: 'Who answered', hostNew: '🔄 New game (new code)', share: '📲 Share', whatsapp: '💬 Send on WhatsApp', copy: '📋 Copy link', copied: 'Link copied', shareMsg: (c, u) => `🕎 Come play "Journey after the Light" in the Holy Temple! Game code: ${c}` + (u ? `\n${u}` : ''), hostResetQ: 'Tap again to open a new game with a new code', hostJoin: c => `Join with code ${c}`,
   },
   ru: {
     title: 'Путь за светом', sub: 'Ханука в Святом Храме: ищем чистый кувшинчик масла',
     credit: 'Модель Второго Храма по трактату Мидот: shalomke, на основе модели Йонатана а-Зе',
-    lang: 'Язык', name: 'Ваше имя', namePh: 'Ваше имя', code: 'Код группы', codePh: 'например 1234',
-    formNote: 'Все игроки вводят один и тот же код. Нашедший кувшин читает всем отрывок вслух, и все отвечают на вопрос. Для нового раунда выберите новый код.',
-    go: '🕊️ Войти в Храм', host: '🖥️ Экран ведущего', needName: 'Введите имя', needCode: 'Введите код группы',
+    lang: 'Язык', name: 'Ваше имя', namePh: 'Ваше имя', code: 'Код группы', codePh: 'код с экрана ведущего',
+    formNote: 'Код берётся с экрана ведущего. Нашедший кувшин читает отрывок вслух, и все отвечают на вопрос. Ведущий: нажмите кнопку внизу, и код создастся автоматически.',
+    go: '🕊️ Войти в Храм', noGame: 'Игра с этим кодом не найдена. Проверьте код на экране ведущего.', host: '🖥️ Экран ведущего', needName: 'Введите имя', needCode: 'Введите код группы',
     pts: 'очков', jugs: 'кувшинов', players: 'игроков', level: 'Ступень',
     stuck: '🆘 Я застрял', unstuck: 'Вы вернулись в безопасное место',
     map: '🗺️ Вид сверху', walk: '🚶 Вернуться к ходьбе', hint: '💡 Подсказка (−2)', board: '🏆 Очки', how: '❓ Как играть',
@@ -379,6 +381,7 @@ export const UI = {
     help: 'Стрелки или WASD: ходьба · Перетаскивание: осмотреться · Нажатие на пол: идти туда · E: поднять',
     impure: 'Нечистый кувшин: на нём нет печати', taken: n => `Этот кувшин уже нашёл ${n}`, walking: 'Иду к кувшину...',
     reading: (n, t) => `🏺 ${n} нашёл кувшин: «${t}». Слушайте чтение!`,
+    paused: 'Игра остановлена', pauseH: n => `${n} нашёл чистый кувшин масла!`, pauseNote: 'Остановите поиск и слушайте чтение. Можно читать вместе здесь.', pauseWait: n => `Ждём, пока ${n} закончит читать. Сейчас вопрос появится у всех.`,
     found: 'Вы нашли чистый кувшин масла! +10 очков', readAloud: 'Прочитайте отрывок вслух всей группе:',
     what: '📖 Что произошло:', lesson: '💡 Урок из учения Ребе', sources: 'Источники:',
     say: '🔊 Прочитать голосом телефона', release: 'Я прочитал. Открыть вопрос для всех',
@@ -393,13 +396,13 @@ export const UI = {
     hintH: 'Зажёгся золотой столп света', hintP: w => `Кувшин находится <b>${w}</b>.`, hintNote: 'Ищите золотой столп света над Храмом или нажмите «Вид сверху».', hintGo: 'Иду искать', allDone: 'Все кувшины уже найдены',
     howH: 'Правила', howBody: `<p>🚶 <b>Ходьба:</b> на телефоне — джойстик в углу: вверх — вперёд, вправо и влево — поворот. Проведите пальцем по экрану, чтобы осмотреться, и нажмите на пол, чтобы пойти туда. На компьютере: стрелки или WASD.</p>
       <p>🏺 <b>Кувшин с золотой печатью и крышкой</b> — чистый. Треснувший серый — нечистый. Когда подходишь к кувшину, появляется кнопка «Поднять кувшин».</p>
-      <p>📖 Нашли чистый кувшин? Прочитайте отрывок вслух группе, затем откройте вопрос для всех.</p>
+      <p>📖 Нашли чистый кувшин? Игра останавливается для всех. Прочитайте отрывок вслух и откройте вопрос. Все отвечают, и поиск продолжается.</p>
       <p>👳 Каждый игрок — коэн и поднимается по восьми ступеням за очки. Других игроков видно в Храме, над каждым — его имя.</p>`,
     tblWhat: 'За что', tblPts: 'Очки', rows: [['Найти чистый кувшин', 10], ['Верный ответ', 10], ['Первым ответить верно', 5], ['Подсказка', -2]],
     welcome: 'Ищите кувшины с золотой печатью. Начните с Женского двора, на запад!', khk: 'Это парохет. В Святая Святых входит только первосвященник, в Йом Кипур.',
     levelUp: (n, name) => `Вы поднялись на ступень ${n}: ${name}`,
     hostH: 'Экран ведущего', hostCode: 'Код группы', hostGo: 'Открыть экран ведущего', hostWait: 'Ждём игроков...', hostFeed: 'Что происходит сейчас',
-    hostReading: n => `${n} читает:`, hostQ: 'Вопрос', hostAns: 'Кто ответил', hostReset: 'Сбросить раунд', hostResetQ: 'Удалить все данные этого раунда?', hostJoin: c => `Присоединяйтесь с кодом ${c}`,
+    hostReading: n => `${n} читает:`, hostQ: 'Вопрос', hostAns: 'Кто ответил', hostNew: '🔄 Новая игра (новый код)', share: '📲 Поделиться', whatsapp: '💬 Отправить в WhatsApp', copy: '📋 Копировать ссылку', copied: 'Ссылка скопирована', shareMsg: (c, u) => `🕎 Играем в «Путь за светом» в Святом Храме! Код игры: ${c}` + (u ? `\n${u}` : ''), hostResetQ: 'Нажмите ещё раз, чтобы открыть новую игру с новым кодом', hostJoin: c => `Присоединяйтесь с кодом ${c}`,
   },
 };
 
