@@ -1,0 +1,18 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "games": {
+      "$code": {
+        ".read": "$code.matches(/^[0-9]{1,10}$/)",
+        ".write": "$code.matches(/^[0-9]{1,10}$/) && !newData.exists()",
+        "players": {
+          "$pid": {
+            ".write": "$pid.matches(/^p[a-z0-9]{4,12}$/)",
+            ".validate": "newData.hasChildren(['n']) && newData.child('n').isString() && newData.child('n').val().length <= 24"
+          }
+        }
+      }
+    }
+  }
+}

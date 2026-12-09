@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מסע אחרי האור · חנוכה בבית המקדש</title>
+<meta name="claude:search" content="משחק חנוכה בתלת מימד בעברית: מטיילים בגוף ראשון בתוך מודל מפורט של בית המקדש השני על פי מסכת מידות, ומחפשים כדי שמן עם חותם הכוהן הגדול. מי שמוצאת כד מקריאה לקבוצה קטע מסיפור חנוכה ומתורת הרבי, וכולן עונות על שאלה עם ארבע תשובות. תחרות קבוצתית עם טבלת ניקוד. המודל: shalomke, על בסיס המודל של יהונתן הזה.">
+<style>
+  html,body{margin:0;padding:0;overflow:hidden;height:100%;background:#0a0e14;font-family:'Segoe UI',Arial,sans-serif}
+  #c{display:block;width:100%;height:100%}
+  #err{position:absolute;bottom:8px;right:8px;max-width:46%;color:#ff9a9a;font-size:11px;direction:ltr;
+    background:rgba(30,0,0,.8);padding:6px 10px;border-radius:6px;white-space:pre-wrap;display:none;z-index:50}
+  #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;
+    color:#e8c96a;background:#0a0e14;z-index:40;transition:opacity .6s}
+  #loading .t{font-size:22px;margin-bottom:12px}
+  #loading .bar{width:260px;height:6px;background:#2a2418;border-radius:3px;overflow:hidden}
+  #loading .fill{height:100%;width:0%;background:#c9a84c;transition:width .3s}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="err"></div>
+<div id="loading"><div class="t">בונה את בית המקדש…</div><div style="color:#b9ac82;font-size:14px;margin-bottom:10px">מסע אחרי האור · חנוכה</div><div class="bar"><div class="fill" id="fill"></div></div></div>
+
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js",
+"three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { Sky } from 'three/addons/objects/Sky.js';
+import { M, TEX, H, LV, CO } from './js/core.js';
+
+window.__moduleErrors = [];
+
+/* ---------- renderer / scene ---------- */
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true });
+const SMALL = Math.min(innerWidth, innerHeight) < 800;
+renderer.setPixelRatio(Math.min(devicePixelRatio, SMALL ? 1.5 : 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.9;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xc4d7e8, 1100, 3200);
+
+/* environment reflections for gold/bronze */
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+/* sky + sun */
+const sky = new Sky();
+sky.scale.setScalar(6000);
+scene.add(sky);
+const sunDir = new THREE.Vector3();
+const phi = THREE.MathUtils.degToRad(90 - 48);   // sun elevation 48°
+const theta = THREE.MathUtils.degToRad(38);      // from the south-east (x+ east, z+ south)
+sunDir.setFromSphericalCoords(1, phi, theta);
+Object.assign(sky.material.uniforms, {});
+sky.material.uniforms.sunPosition.value.copy(sunDir);
+sky.material.uniforms.turbidity.value = 6;
+sky.material.uniforms.rayleigh.value = 1.6;
+sky.material.uniforms.mieCoefficient.value = 0.004;
+sky.material.uniforms.mieDirectionalG.value = 0.85;
+
+const sun = new THREE.DirectionalLight(0xfff1da, 3.2);
+sun.position.copy(sunDir).multiplyScalar(700);
+sun.castShadow = true;
+sun.shadow.mapSize.set(SMALL ? 2048 : 4096, SMALL ? 2048 : 4096);
+const sc = 480;
+Object.assign(sun.shadow.camera, { left: -sc, right: sc, top: sc, bottom: -sc, near: 50, far: 2000 });
+sun.shadow.bias = -0.00035;
+sun.shadow.normalBias = 0.35;
+scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xbfd6f0, 0x8a7550, 0.75));
+
+/* camera */
+const camera = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, 0.5, 6000);
+camera.position.set(430, 190, 240);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 30, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.maxDistance = 2200;
+
+/* fly-to animation */
+let flyAnim = null;
+function flyTo(pos, target, dur = 1600) {
+  flyAnim = {
+    t0: performance.now(), dur,
+    p0: camera.position.clone(), p1: new THREE.Vector3(...pos),
+    c0: controls.target.clone(), c1: new THREE.Vector3(...target),
+  };
+}
+
+/* ---------- ctx ---------- */
+const root = new THREE.Group();
+scene.add(root);
+const ctx = {
+  THREE, scene, root, M, TEX, H, LV, CO,
+  labels: [], animated: [], cutaway: [], interiorOnly: [],
+  shared: {}, flyTo, camera, controls, renderer,
+};
+
+/* ---------- load modules ---------- */
+const MODULES = ['mount.js', 'courts.js', 'altar.js', 'heichal.js', 'ui.js', 'hanukkah.js'];
+const fill = document.getElementById('fill');
+let done = 0;
+for (const name of MODULES) {
+  try {
+    const mod = await import('./js/' + name);
+    await mod.default(ctx);
+  } catch (e) {
+    window.__moduleErrors.push(name + ': ' + (e.stack || e.message || e));
+    const el = document.getElementById('err');
+    el.style.display = 'block';
+    el.textContent = window.__moduleErrors.join('\n---\n');
+    console.error('[module ' + name + ']', e);
+  }
+  done++;
+  fill.style.width = (done / MODULES.length * 100) + '%';
+}
+const loadEl = document.getElementById('loading');
+loadEl.style.opacity = '0';
+setTimeout(() => loadEl.remove(), 700);
+window.__ctx = ctx;
+window.__renderer = renderer;
+window.__camera = camera;
+/* keep rendering when the tab is hidden (rAF pauses) so screenshots work */
+setInterval(() => {
+  if (document.hidden) {
+    controls.update();
+    for (const fn of ctx.animated) { try { fn(performance.now()); } catch (_) {} }
+    renderer.render(scene, camera);
+  }
+}, 250);
+
+/* ---------- loop ---------- */
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+renderer.setAnimationLoop((t) => {
+  if (flyAnim) {
+    const k = Math.min(1, (t - flyAnim.t0) / flyAnim.dur), e = ease(k);
+    camera.position.lerpVectors(flyAnim.p0, flyAnim.p1, e);
+    controls.target.lerpVectors(flyAnim.c0, flyAnim.c1, e);
+    if (k >= 1) flyAnim = null;
+  }
+  controls.update();
+  for (const fn of ctx.animated) { try { fn(t); } catch (_) {} }
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
