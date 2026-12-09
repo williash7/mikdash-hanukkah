@@ -291,6 +291,42 @@ export const ITEMS = [
      q: 'Сколько времени, по словам Ребе, действуют уроки ханукальных огней?', o: ['Только восемь дней', 'Весь год', 'Только в Шабат Хануки', 'Только для детей'] } },
 ];
 
+
+// ---------- מצב "עזרת נשים בלבד": מיקומי הכדים ----------
+export const LOC_EZN = [
+  { p: [224,6,63], w: { he: 'בלשכת הנזירים, בפינה הדרומית־מזרחית', en: 'in the Chamber of the Nazirites, in the south-east corner', ru: 'в Палате назореев, в юго-восточном углу' } },
+  { p: [150,6,-62], w: { he: 'ליד השער הצפוני של עזרת הנשים', en: "by the northern gate of the Women's Court", ru: 'у северных ворот Женского двора' } },
+  { p: [98,6,-26], w: { he: 'ליד חמש עשרה המעלות, בצד הצפוני', en: 'beside the fifteen steps, on the northern side', ru: 'у пятнадцати ступеней, с северной стороны' } },
+  { p: [196,6,62], w: { he: 'בלשכת הנזירים, ליד הקיר הדרומי', en: 'in the Chamber of the Nazirites, by the southern wall', ru: 'в Палате назореев, у южной стены' } },
+  { p: [222,6,31], w: { he: 'בלשכת הנזירים, בפינה הצפונית', en: 'in the Chamber of the Nazirites, in the northern corner', ru: 'в Палате назореев, в северном углу' } },
+  { p: [117.5,6,43], w: { he: 'בלשכת השמנים, בין כדי השמן', en: 'in the Chamber of Oils, among the oil jars', ru: 'в Палате масел, среди кувшинов с маслом' } },
+  { p: [99,6,31.5], w: { he: 'בלשכת השמנים, בפינה הצפונית־מערבית', en: 'in the Chamber of Oils, in the north-west corner', ru: 'в Палате масел, в северо-западном углу' } },
+  { p: [224,6,-63], w: { he: 'בלשכת העצים, בפינה הצפונית־מזרחית', en: 'in the Chamber of Wood, in the north-east corner', ru: 'в Палате дров, в северо-восточном углу' } },
+  { p: [212,6,50.5], w: { he: 'בלשכת הנזירים, ליד האש', en: 'in the Chamber of the Nazirites, by the fire', ru: 'в Палате назореев, у огня' } },
+  { p: [118,6,-52], w: { he: 'בלשכת המצורעים, ליד המקווה', en: 'in the Chamber of the Lepers, by the mikveh', ru: 'в Палате прокажённых, у миквы' } },
+  { p: [193,6,-31], w: { he: 'בלשכת העצים, ליד הפתח', en: 'in the Chamber of Wood, near the doorway', ru: 'в Палате дров, у входа' } },
+  { p: [208.5,6,-46], w: { he: 'בלשכת העצים, מאחורי ערמת העצים', en: 'in the Chamber of Wood, behind the woodpile', ru: 'в Палате дров, за поленницей' } },
+  { p: [172,6,62], w: { he: 'ליד השער הדרומי של עזרת הנשים', en: "by the southern gate of the Women's Court", ru: 'у южных ворот Женского двора' } },
+  { p: [99,6,-63], w: { he: 'בלשכת המצורעים, בפינה הצפונית־מערבית', en: 'in the Chamber of the Lepers, in the north-west corner', ru: 'в Палате прокажённых, в северо-западном углу' } },
+  { p: [126,6,63], w: { he: 'בלשכת השמנים, ליד הקיר הדרומי', en: 'in the Chamber of Oils, by the southern wall', ru: 'в Палате масел, у южной стены' } },
+  { p: [127,6,-31], w: { he: 'בלשכת המצורעים, ליד הפתח', en: 'in the Chamber of the Lepers, near the doorway', ru: 'в Палате прокажённых, у входа' } },
+  { p: [97.5,6,62.5], w: { he: 'בלשכת השמנים, בפינה הדרומית־מערבית', en: 'in the Chamber of Oils, in the south-west corner', ru: 'в Палате масел, в юго-западном углу' } },
+  { p: [222,6,-35], w: { he: 'בלשכת העצים, ליד הקיר הצפוני של הלשכה', en: 'in the Chamber of Wood, by its inner wall', ru: 'в Палате дров, у внутренней стены' } },
+  { p: [98,6,26], w: { he: 'ליד חמש עשרה המעלות, בצד הדרומי', en: 'beside the fifteen steps, on the southern side', ru: 'у пятнадцати ступеней, с южной стороны' } },
+  { p: [224,6,-9], w: { he: 'ליד השער המזרחי, מאחורי עמוד השער', en: 'by the eastern gate, behind the gate pier', ru: 'у восточных ворот, за столбом ворот' } },
+];
+export const IMPURE_EZN = [[140, 6, -20], [175, 6, 30], [160, 6, 10], [130, 6, 10], [190, 6, -10], [150, 6, 40], [200, 6, 0], [120, 6, -15],
+  [215, 6, 40], [200, 6, 60], [113, 6, -40], [105, 6, -35], [118, 6, 50], [105, 6, 55], [215, 6, -55], [200, 6, -35]];
+// טקסטים חלופיים לקטעים שמזכירים מקום בעזרה
+export const P_EZN = {
+  16: { he: 'המנורה שעמדה בהיכל הייתה עשויה זהב טהור, עם שבעה קנים ישרים. בחנוכה אנחנו מדליקים שמונה נרות.',
+        en: 'The Menorah that stood in the Sanctuary was made of pure gold, with seven straight branches. On Chanukah we light eight lights.',
+        ru: 'Менора, стоявшая в Святилище, была из чистого золота, с семью прямыми ветвями. В Хануку мы зажигаем восемь огней.' },
+  18: { he: 'שנה אחרי הנס קבעו חכמים את שמונת ימי חנוכה <b>להודות ולהלל</b>. אומרים הלל שלם, ומוסיפים "על הניסים" בתפילה ובברכת המזון. כאן, על חמש עשרה המעלות שבין עזרת הנשים לעזרה, עמדו הלויים בכלי שיר.',
+        en: 'A year after the miracle the Sages established the eight days of Chanukah <b>for thanksgiving and praise</b>. We say the full Hallel and add "Al HaNissim" in prayer and in Grace after Meals. Here, on the fifteen steps between the Women\'s Court and the Azarah, the Levites stood with their instruments.',
+        ru: 'Через год после чуда мудрецы установили восемь дней Хануки <b>для благодарения и хвалы</b>. Читают полный Галель и добавляют «Аль а-нисим» в молитве и благословении после еды. Здесь, на пятнадцати ступенях между Женским двором и Храмовым двором, стояли левиты с музыкальными инструментами.' },
+};
+
 // ---------- UI strings ----------
 export const UI = {
   he: {
@@ -298,7 +334,7 @@ export const UI = {
     credit: 'מודל בית המקדש השני על פי מסכת מידות: shalomke, על בסיס המודל של יהונתן הזה',
     lang: 'שפה', name: 'מה שמך?', namePh: 'השם שלך', code: 'קוד קבוצה', codePh: 'הקוד שמופיע במסך המנהל',
     formNote: 'את הקוד מקבלים ממסך המנהל. מי שמוצא כד מקריא קטע לכולם, וכולם עונים על שאלה. מנהל המשחק: לחץ על הכפתור למטה, והקוד ייווצר אוטומטית.',
-    go: '🕊️ נכנסים למקדש', noGame: 'לא נמצא משחק עם הקוד הזה. בדוק את הקוד במסך המנהל.', host: '🖥️ מסך מנהל המשחק', needName: 'כתוב את שמך', needCode: 'כתוב קוד קבוצה',
+    go: '🕊️ נכנסים למקדש', noGame: 'לא נמצא משחק עם הקוד הזה. בדוק את הקוד במסך המנהל.', host: '🖥️ מסך מנהל: משחק מלא', hostEzn: '🖥️ מסך מנהל: עזרת נשים בלבד', eznOnly: 'במשחק הזה נשארים בעזרת הנשים', needName: 'כתוב את שמך', needCode: 'כתוב קוד קבוצה',
     pts: 'נקודות', jugs: 'כדים', players: 'שחקנים', level: 'דרגה',
     stuck: '🆘 נתקעתי', unstuck: 'חזרת למקום בטוח',
     map: '🗺️ מבט על', walk: '🚶 חזרה להליכה', hint: '💡 רמז (−2)', board: '🏆 טבלה', how: '❓ איך משחקים',
@@ -335,7 +371,7 @@ export const UI = {
     credit: 'Second Temple model according to tractate Middot: shalomke, based on the model by Yehonatan Haze',
     lang: 'Language', name: 'Your name', namePh: 'Your name', code: 'Group code', codePh: 'the code on the host screen',
     formNote: 'Get the code from the host screen. Whoever finds a jar reads a passage aloud, and everyone answers a question. Game host: tap the button below and a code is created automatically.',
-    go: '🕊️ Enter the Temple', noGame: 'No game was found with this code. Check the code on the host screen.', host: '🖥️ Game host screen', needName: 'Please type your name', needCode: 'Please type a group code',
+    go: '🕊️ Enter the Temple', noGame: 'No game was found with this code. Check the code on the host screen.', host: '🖥️ Host screen: full game', hostEzn: '🖥️ Host screen: Women\'s Court only', eznOnly: 'In this game we stay in the Women\'s Court', needName: 'Please type your name', needCode: 'Please type a group code',
     pts: 'points', jugs: 'jars', players: 'players', level: 'Level',
     stuck: '🆘 I\'m stuck', unstuck: 'Back to a safe spot',
     map: '🗺️ Bird\'s-eye view', walk: '🚶 Back to walking', hint: '💡 Hint (−2)', board: '🏆 Scores', how: '❓ How to play',
@@ -372,7 +408,7 @@ export const UI = {
     credit: 'Модель Второго Храма по трактату Мидот: shalomke, на основе модели Йонатана а-Зе',
     lang: 'Язык', name: 'Ваше имя', namePh: 'Ваше имя', code: 'Код группы', codePh: 'код с экрана ведущего',
     formNote: 'Код берётся с экрана ведущего. Нашедший кувшин читает отрывок вслух, и все отвечают на вопрос. Ведущий: нажмите кнопку внизу, и код создастся автоматически.',
-    go: '🕊️ Войти в Храм', noGame: 'Игра с этим кодом не найдена. Проверьте код на экране ведущего.', host: '🖥️ Экран ведущего', needName: 'Введите имя', needCode: 'Введите код группы',
+    go: '🕊️ Войти в Храм', noGame: 'Игра с этим кодом не найдена. Проверьте код на экране ведущего.', host: '🖥️ Экран ведущего: полная игра', hostEzn: '🖥️ Экран ведущего: только Женский двор', eznOnly: 'В этой игре остаёмся в Женском дворе', needName: 'Введите имя', needCode: 'Введите код группы',
     pts: 'очков', jugs: 'кувшинов', players: 'игроков', level: 'Ступень',
     stuck: '🆘 Я застрял', unstuck: 'Вы вернулись в безопасное место',
     map: '🗺️ Вид сверху', walk: '🚶 Вернуться к ходьбе', hint: '💡 Подсказка (−2)', board: '🏆 Очки', how: '❓ Как играть',

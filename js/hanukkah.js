@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getDatabase, ref, onValue, update, set, get, onDisconnect, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import { LANGS, PARTS, ITEMS, UI, LEVELS, LEVEL_SRC } from './content.js?v=3';
+import { LANGS, PARTS, ITEMS, UI, LEVELS, LEVEL_SRC, LOC_EZN, IMPURE_EZN, P_EZN } from './content.js?v=4';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyDzoEQ11XU-2_ehOj9KyxixfyvIK8bNSgM',
@@ -111,6 +111,10 @@ export default async function build(ctx) {
   const params = new URLSearchParams(location.search);
   let L = localStorage.getItem('hk-lang') || params.get('lang') || 'he'; if (!UI[L]) L = 'he';
   const T = () => UI[L], IT = k => ITEMS[k][L];
+  let MODE = 'full';                                      // 'full' | 'ezn' (Women's Court only), comes from the game meta
+  const pOf = k => (MODE === 'ezn' && P_EZN[k]) ? P_EZN[k][L] : IT(k).p;
+  const whereOf = k => MODE === 'ezn' ? LOC_EZN[k].w[L] : IT(k).w;
+  const START = () => MODE === 'ezn' ? { x: 220, y: 6, z: 0 } : { x: 268, y: 0, z: 0 };
 
   /* ================= DOM ================= */
   const st0 = document.createElement('style'); st0.textContent = CSS; document.head.appendChild(st0);
@@ -120,7 +124,7 @@ export default async function build(ctx) {
     <div class="form"><div class="langs" id="hkLangs"></div>
       <label for="hkName" id="lName"></label><input id="hkName" maxlength="24" autocomplete="given-name">
       <label for="hkCode" id="lCode"></label><input id="hkCode" inputmode="numeric" maxlength="10">
-      <p id="sNote"></p><button class="big" id="hkGo"></button><button class="ghost" id="hkHostBtn"></button></div></div>
+      <p id="sNote"></p><button class="big" id="hkGo"></button><button class="ghost" id="hkHostBtn"></button><button class="ghost" id="hkHostEzn"></button></div></div>
   <div class="hud" id="hkHud"></div>
   <div class="side" id="hkSide"><button class="btn" id="hkMap"></button><button class="btn" id="hkHint"></button><button class="btn" id="hkBoard"></button><button class="btn" id="hkHow"></button><button class="btn" id="hkStuck"></button></div>
   <div class="card" id="hkCard"></div>
@@ -140,12 +144,12 @@ export default async function build(ctx) {
     const t = T(); hk.dir = LANGS[L].dir; hk.lang = L;
     $('sTitle').textContent = '🕎 ' + t.title; $('sSub').textContent = t.sub; $('sCr').textContent = t.credit;
     $('lName').textContent = t.name; $('hkName').placeholder = t.namePh; $('lCode').textContent = t.code; $('hkCode').placeholder = t.codePh;
-    $('sNote').textContent = t.formNote; $('hkGo').textContent = t.go; $('hkHostBtn').textContent = t.host;
+    $('sNote').textContent = t.formNote; $('hkGo').textContent = t.go; $('hkHostBtn').textContent = t.host; $('hkHostEzn').textContent = t.hostEzn;
     $('hkLangs').innerHTML = Object.entries(LANGS).map(([k, v]) => `<button data-l="${k}" class="${k === L ? 'on' : ''}">${v.name}</button>`).join('');
     $('hkLangs').querySelectorAll('button').forEach(b => b.onclick = () => { L = b.dataset.l; try { localStorage.setItem('hk-lang', L); } catch (e) {} applyLang(); });
     $('hkMap').textContent = mapMode ? t.walk : t.map; $('hkHint').textContent = t.hint; $('hkBoard').textContent = t.board; $('hkHow').textContent = t.how; $('hkStuck').textContent = t.stuck;
     $('hkCard').innerHTML = t.card; $('hkAct').textContent = t.pick; $('hkJoyT').textContent = t.joy; $('hkHelp').textContent = t.help;
-    for (const b of blockers) b.userData.msg = t.khk;
+    for (const b of blockers) b.userData.msg = t[b.userData.key];
   }
 
   let toastT; const toast = m => { const el = $('hkToast'); el.textContent = m; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2800); };
@@ -165,12 +169,18 @@ export default async function build(ctx) {
     COLL.push({ o, b: new THREE.Box3().setFromObject(o) });
   });
   const blockers = [];
-  const addBlocker = (x1, x2, y1, y2, z1, z2) => {
+  const addBlocker = (x1, x2, y1, y2, z1, z2, key = 'khk') => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(x2 - x1, y2 - y1, z2 - z1), new THREE.MeshBasicMaterial({ visible: false }));
-    m.position.set((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2); m.updateMatrixWorld(true);
+    m.position.set((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2); m.updateMatrixWorld(true); m.userData.key = key; m.userData.msg = UI[L][key];
     scene.add(m); COLL.push({ o: m, b: new THREE.Box3().setFromObject(m) }); blockers.push(m);
   };
   addBlocker(-46.4, -43.6, 22, 62, -10, 10);
+  function eznBounds() {                                  // Women's Court only: close the gates and the fifteen steps
+    addBlocker(224.5, 232, 6, 30, -6.5, 6.5, 'eznOnly');   // eastern gate
+    addBlocker(154, 168, 6, 30, -70, -64.5, 'eznOnly');    // northern gate
+    addBlocker(154, 168, 6, 30, 64.5, 70, 'eznOnly');      // southern gate
+    addBlocker(93.5, 118, 6, 14, -24.5, 24.5, 'eznOnly');  // the fifteen steps up to Nikanor
+  }
   let mapMode = false; applyLang();
 
   const near = (x, y, z, r) => { const out = []; for (const c of COLL) { const b = c.b; if (x > b.min.x - r && x < b.max.x + r && z > b.min.z - r && z < b.max.z + r && y + 6 > b.min.y && y - 4 < b.max.y) out.push(c.o); } return out; };
@@ -187,7 +197,7 @@ export default async function build(ctx) {
 
   /* ================= jugs ================= */
   const jugHits = [], jugObj = {}, hitOf = {}, marks = {};
-  {
+  function placeJugs() {
     const cvs = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
     const grain = (g, w, h, a) => { const d = g.getImageData(0, 0, w, h); for (let i = 0; i < d.data.length; i += 4) { const n = (Math.random() - .5) * a; d.data[i] += n; d.data[i + 1] += n; d.data[i + 2] += n; } g.putImageData(d, 0, 0); };
     const clayT = cvs(256, 256, g => { g.fillStyle = '#c8864a'; g.fillRect(0, 0, 256, 256); for (let y = 30; y < 256; y += 34) { g.fillStyle = 'rgba(120,60,20,.35)'; g.fillRect(0, y, 256, 4); } grain(g, 256, 256, 26); });
@@ -217,8 +227,8 @@ export default async function build(ctx) {
       const h = new THREE.Mesh(hitG, hitM); h.position.set(x, gy + .9, z); h.userData = { k, sealed }; scene.add(h); jugHits.push(h);
       if (sealed) { jugObj[k] = g; hitOf[k] = h; }
     };
-    ITEMS.forEach((it, k) => add(it.loc, true, k));
-    IMPURE.forEach((p, i) => add(p, false, -1 - i));
+    ITEMS.forEach((it, k) => add(MODE === 'ezn' ? LOC_EZN[k].p : it.loc, true, k));
+    (MODE === 'ezn' ? IMPURE_EZN : IMPURE).forEach((p, i) => add(p, false, -1 - i));
   }
   const markFound = k => { if (marks[k]) return; marks[k] = 1; jugObj[k].visible = false; const i = jugHits.indexOf(hitOf[k]); if (i >= 0) jugHits.splice(i, 1); if (nearJug && nearJug.k === k) { nearJug = null; $('hkAct').style.display = 'none'; } };
   const beacon = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.4, 140, 18, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd76e, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }));
@@ -360,7 +370,7 @@ export default async function build(ctx) {
   }
   setInterval(() => { if (playing || isHost) tick(); }, 1500);
   const say = html => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(html.replace(/<[^>]+>/g, '')); u.lang = LANGS[L].tts; u.rate = .92; speechSynthesis.speak(u); } catch (e) {} };
-  const passageHTML = (k, withSrc = true) => { const j = IT(k), t = T(); return `<div class="read"><p><b>${t.what}</b> ${j.p}</p><div class="rebbe"><i>${t.lesson}</i>${j.r}</div>${withSrc ? `<span class="src">${t.sources} ${esc(ITEMS[k].src)}</span>` : ''}</div>`; };
+  const passageHTML = (k, withSrc = true) => { const j = IT(k), t = T(); return `<div class="read"><p><b>${t.what}</b> ${pOf(k)}</p><div class="rebbe"><i>${t.lesson}</i>${j.r}</div>${withSrc ? `<span class="src">${t.sources} ${esc(ITEMS[k].src)}</span>` : ''}</div>`; };
 
   let pauseK = -1;
   function pauseFor(k, o) {
@@ -383,7 +393,7 @@ export default async function build(ctx) {
      <span class="tag">${k + 1}. ${esc(IT(k).t)}</span> <span class="soft">${PARTS[L][ITEMS[k].part]}</span>
      <p class="say" style="color:#9fd0ff">${t.readAloud}</p>${passageHTML(k)}
      <button class="ghost" id="hkSay">${t.say}</button><button class="big" id="hkRel">${t.release}</button>`);
-    $('hkSay').onclick = () => say(t.what + ' ' + IT(k).p + ' ' + t.lesson + '. ' + IT(k).r);
+    $('hkSay').onclick = () => say(t.what + ' ' + pOf(k) + ' ' + t.lesson + '. ' + IT(k).r);
     $('hkRel').onclick = () => { st.r[k] = true; W({ ['r/' + k]: true }); hide(); };
   }
   function question(k, o) {
@@ -457,7 +467,7 @@ export default async function build(ctx) {
       <p class="soft">👳 ${online.length} ${t.players} · 🏺 ${foundCount(Lst)}/${N} ${t.jugs}</p>
       <h3>${t.hostFeed}</h3><div class="feed">${feed}</div><h3>${t.boardTag}</h3>${boardHTML(foundCount(Lst) === N)}
       <button class="ghost" id="hkReset">${t.hostNew}</button>`;
-    $('hkReset').onclick = () => { if (confirmReset()) startHost(true); };
+    $('hkReset').onclick = () => { if (confirmReset()) startHost(true, MODE); };
     drawQR(url);
     $('hkCopy').onclick = async () => { try { await navigator.clipboard.writeText(t.shareMsg(code, url)); toast(t.copied); } catch (e) { prompt('', url); } };
     $('hkShare').onclick = async () => { if (navigator.share) { try { await navigator.share({ title: t.title, text: t.shareMsg(code, ''), url }); } catch (e) {} } else $('hkWa').click(); };
@@ -472,29 +482,32 @@ export default async function build(ctx) {
     qrLib.addEventListener('load', make, { once: true });
   }
   let resetArm = 0; const confirmReset = () => { if (performance.now() - resetArm < 4000) return true; resetArm = performance.now(); toast(T().hostResetQ); return false; };
-  const gameExists = async c => { try { return (await get(ref(db, `games/${c}/meta`))).exists(); } catch (e) { console.error(e); return false; } };
-  async function newGameCode() {
+  const getMeta = async c => { try { const sn = await get(ref(db, `games/${c}/meta`)); return sn.exists() ? (sn.val() || {}) : null; } catch (e) { console.error(e); return null; } };
+  const gameExists = async c => !!(await getMeta(c));
+  async function newGameCode(mode) {
     for (let i = 0; i < 8; i++) {
       const c = String(100000 + Math.floor(Math.random() * 900000));
-      if (!(await gameExists(c))) { await set(ref(db, `games/${c}/meta`), { created: serverTimestamp() }); return c; }
+      if (!(await gameExists(c))) { await set(ref(db, `games/${c}/meta`), { created: serverTimestamp(), mode }); return c; }
     }
     throw new Error('no free code');
   }
-  async function startHost(fresh) {
+  async function startHost(fresh, mode) {
     let c = ''; try { c = fresh ? '' : (sessionStorage.getItem('hk-host-code') || ''); } catch (e) {}
-    if (c && !(await gameExists(c))) c = '';
-    try { if (!c) c = await newGameCode(); } catch (e) { return toast('Firebase: ' + (e.message || e)); }
+    let meta = c ? await getMeta(c) : null;
+    if (c && (!meta || (mode && (meta.mode || 'full') !== mode))) { c = ''; meta = null; }
+    MODE = (meta && meta.mode) || mode || MODE;
+    try { if (!c) c = await newGameCode(MODE); } catch (e) { return toast('Firebase: ' + (e.message || e)); }
     code = c; try { sessionStorage.setItem('hk-host-code', code); } catch (e) {}
     if (isHost) { players = {}; for (const id of Object.keys(avatars)) dropAvatar(id); listen(); renderHost(); return; }
     isHost = true; $('hkStart').style.display = 'none'; $('hkHost').style.display = 'block';
     controls.autoRotate = false; controls.enabled = true; camera.near = .5; camera.updateProjectionMatrix();
-    ctx.flyTo([190, 330, 190], [95, 0, 10], 1800); setLabelScale(1.6); listen(); renderHost();
+    ctx.flyTo(MODE === 'ezn' ? [215, 190, 150] : [190, 330, 190], MODE === 'ezn' ? [160, 0, 0] : [95, 0, 10], 1800); setLabelScale(1.6); listen(); renderHost();
   }
 
   /* ================= player ================= */
   const P = { x: 268, y: 0, z: 0, yaw: Math.PI / 2, pitch: 0, dest: null }, EYE = 3.4, SPEED = 15;
   const SAFE = { x: 268, y: 0, z: 0 }; let safeT = 0;
-  function unstuck() { P.x = SAFE.x; P.y = SAFE.y; P.z = SAFE.z; P.dest = null; if (floorAt(P.x, P.y, P.z) < P.y - 2.5 || P.y < -5) { P.x = 268; P.z = 0; P.y = 0; } }
+  function unstuck() { P.x = SAFE.x; P.y = SAFE.y; P.z = SAFE.z; P.dest = null; if (floorAt(P.x, P.y, P.z) < P.y - 2.5 || P.y < -5) { const s0 = START(); P.x = s0.x; P.z = s0.z; P.y = s0.y; } }
   const lblGroup = root.getObjectByName('labels');
   const lbls = lblGroup ? lblGroup.children.map(sp => ({ sp, s: sp.scale.clone() })) : [];
   const setLabelScale = f => { for (const l of lbls) l.sp.scale.copy(l.s).multiplyScalar(f); };
@@ -552,7 +565,7 @@ export default async function build(ctx) {
     if (!left.length) return toast(t.allDone);
     const k = left[Math.floor(Math.random() * left.length)]; st.h++; W({ h: st.h }); tick();
     const p = jugObj[k].position; beacon.position.set(p.x, p.y + 70, p.z); beacon.userData.k = k; beacon.userData.t = performance.now(); beacon.visible = true;
-    show('hint', `<span class="tag">${t.hint}</span><h2>${t.hintH}</h2><p>${t.hintP(IT(k).w)}</p><p class="soft">${t.hintNote}</p><button class="big" id="hkX">${t.hintGo}</button>`);
+    show('hint', `<span class="tag">${t.hint}</span><h2>${t.hintH}</h2><p>${t.hintP(whereOf(k))}</p><p class="soft">${t.hintNote}</p><button class="big" id="hkX">${t.hintGo}</button>`);
     $('hkX').onclick = hide;
   };
   $('hkBoard').onclick = () => { if (playing && !modal) board(false); };
@@ -560,11 +573,16 @@ export default async function build(ctx) {
   $('hkStuck').onclick = () => { if (playing && !modal && !mapMode) { unstuck(); toast(T().unstuck); } };
 
   try { const last = JSON.parse(localStorage.getItem('hk-last') || '{}') || {}; $('hkName').value = last.n || ''; $('hkCode').value = params.get('code') || last.code || ''; } catch (e) {}
-  $('hkHostBtn').onclick = () => startHost(false);
+  $('hkHostBtn').onclick = () => startHost(false, 'full');
+  $('hkHostEzn').onclick = () => startHost(false, 'ezn');
   $('hkGo').onclick = async () => {
     const t = T(), n = $('hkName').value.trim().slice(0, 24); if (!n) { $('hkName').focus(); return toast(t.needName); }
     code = $('hkCode').value.replace(/\D/g, '').slice(0, 10); if (!code) { $('hkCode').focus(); return toast(t.needCode); }
-    if (db && !(await gameExists(code))) { $('hkCode').focus(); return toast(t.noGame); }
+    const meta = db ? await getMeta(code) : {};
+    if (!meta) { $('hkCode').focus(); return toast(t.noGame); }
+    MODE = meta.mode === 'ezn' ? 'ezn' : 'full';
+    placeJugs(); if (MODE === 'ezn') eznBounds();
+    { const s0 = START(); P.x = s0.x; P.y = s0.y; P.z = s0.z; SAFE.x = s0.x; SAFE.y = s0.y; SAFE.z = s0.z; }
     // one player per tab: the id lives in sessionStorage (survives a reload, not shared between tabs)
     try { pid = sessionStorage.getItem('hk-pid-' + code) || ''; if (pid) { const saved = JSON.parse(localStorage.getItem('hk-' + code + '-' + pid) || 'null'); if (saved) st = Object.assign(fresh(), saved); } } catch (e) {}
     if (!pid) pid = 'p' + Math.random().toString(36).slice(2, 10);
@@ -576,7 +594,7 @@ export default async function build(ctx) {
     $('hkStart').style.display = 'none';
     for (const id of ['hkHud', 'hkJoy', 'hkHelp', 'hkCard']) $(id).style.display = 'block'; $('hkSide').style.display = 'flex';
     controls.autoRotate = false; controls.enabled = false; camera.near = .2; camera.fov = innerWidth < innerHeight ? 72 : 62; camera.updateProjectionMatrix();
-    setLabelScale(.2); P.y = floorAt(P.x, 2, P.z); playing = true; tone(523, .4); listen(); tick();
+    setLabelScale(.2); P.y = floorAt(P.x, P.y + 2, P.z); playing = true; tone(523, .4); listen(); tick();
     toast(t.welcome);
   };
 
@@ -610,6 +628,7 @@ export default async function build(ctx) {
         else if (mz && can(0, mz)) P.z += mz;
         else P.dest = null;
       }
+      if (MODE === 'ezn') { P.x = Math.max(96, Math.min(226.5, P.x)); P.z = Math.max(-65.5, Math.min(65.5, P.z)); }
       if (P.y < -5) unstuck();                              // fell below the Temple Mount: bring back
       else if (P.y > -1 && !blockedMove(P.x, P.y, P.z, .01, 0) && t - safeT > 1000) { safeT = t; SAFE.x = P.x; SAFE.y = P.y; SAFE.z = P.z; }
       const fl = floorAt(P.x, P.y, P.z);
